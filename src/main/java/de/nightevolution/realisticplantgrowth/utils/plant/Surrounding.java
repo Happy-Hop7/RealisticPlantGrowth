@@ -7,7 +7,6 @@ import de.nightevolution.realisticplantgrowth.utils.biome.BiomeChecker;
 import de.nightevolution.realisticplantgrowth.utils.enums.DeathChanceType;
 import de.nightevolution.realisticplantgrowth.utils.enums.GrowthModifierType;
 import de.nightevolution.realisticplantgrowth.utils.mapper.MaterialMapper;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -92,7 +91,7 @@ public class Surrounding {
         logger = new Logger(this.getClass().getSimpleName(), RealisticPlantGrowth.isVerbose(), RealisticPlantGrowth.isDebug());
 
         if (instance.isPaperFork()) {
-            biomeKey = Bukkit.getUnsafe().getBiomeKey(centerBlock.getWorld(), centerBlock.getX(), centerBlock.getY(), centerBlock.getZ());
+            biomeKey = biome.getKey();
             biomeChecker = new BiomeChecker(plantType, biomeKey);
             logger.verbose("BiomeKey: " + biomeKey);
         } else {

@@ -75,7 +75,7 @@ public class Info extends SubCommand implements PlaceholderInterface {
 
         // New custom biome handling
         if (instance.isPaperFork()) {
-            biomeKey = Bukkit.getUnsafe().getBiomeKey(player.getWorld(), playerLocation.getBlockX(), playerLocation.getBlockY(), playerLocation.getBlockZ());
+            biomeKey = playerLocation.getBlock().getBiome().getKey();
              bc = new BiomeChecker(plantMaterial, biomeKey);
         } else {
             // Check the biomes where the plant can grow
