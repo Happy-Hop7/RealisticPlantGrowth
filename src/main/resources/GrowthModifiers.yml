@@ -856,6 +856,25 @@ PALE_OAK_SAPLING:
       - PALE_GARDEN
 
 
+# Poplar trees grow best in dappled forests
+POPLAR_SAPLING:
+  BiomeGroup:
+    Groups:
+      - Temperate
+    Temperate:
+      GrowthRate: 60
+      UVLightGrowthRate: 45
+      NaturalDeathChance: 5
+      UVLightDeathChance: 15
+  Default:
+    GrowthRate: 100
+    UVLightGrowthRate: 85
+    NaturalDeathChance: 5
+    UVLightDeathChance: 15
+    Biome:
+      - DAPPLED_FOREST
+
+
 SPRUCE_SAPLING:
   BiomeGroup:
     Groups:
