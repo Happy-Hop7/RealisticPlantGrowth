@@ -100,16 +100,15 @@ public class BiomeChecker {
     }
 
     /**
-     * Checks if the configured Default {@link Biome}s include the current {@link Biome}.
+     * Checks if the current {@link Biome} is listed explicitly in the Default {@link Biome} list.
+     * The keyword {@code ALL} is not considered here, see {@link #isDefaultForAllBiomes()}.
      *
      * @return true if the current {@link Biome} is in the list of Default {@link Biome}s, false otherwise.
      */
-    private boolean checkDefaultBiomes() {
+    private boolean isListedInDefaultBiomes() {
         Optional<List<String>> optionalStringList = plantSection.getOptionalStringList(defaultBiomeListRoute);
         List<String> biomeStringList = optionalStringList.orElseGet(ArrayList::new);
-        if (!biomeStringList.isEmpty()) {
-            if (biomeStringList.size() == 1 && biomeStringList.getFirst().equalsIgnoreCase("ALL"))
-                return true;
+        if (!biomeStringList.isEmpty() && !isAllKeyword(biomeStringList)) {
 
             // Handles given namespaced biome key in the default Biome section
             if (biomeStringList.contains(currentBiomeNameSpace)) {
@@ -127,6 +126,19 @@ public class BiomeChecker {
             }
         }
         return false;
+    }
+
+    /**
+     * Checks if the Default {@link Biome} list consists only of the keyword {@code ALL}.
+     *
+     * @return true if the Default section applies to all {@link Biome}s, false otherwise.
+     */
+    private boolean isDefaultForAllBiomes() {
+        return isAllKeyword(plantSection.getOptionalStringList(defaultBiomeListRoute).orElseGet(ArrayList::new));
+    }
+
+    private static boolean isAllKeyword(@NotNull List<String> biomeStringList) {
+        return biomeStringList.size() == 1 && biomeStringList.getFirst().equalsIgnoreCase("ALL");
     }
 
     /**
@@ -151,9 +163,28 @@ public class BiomeChecker {
         validBiomesCache.clear();
     }
 
+    /**
+     * Checks if the plant can grow in the current {@link Biome}, from the most specific to the most general rule:
+     * <ol>
+     *     <li>{@link Biome} listed explicitly in the Default section -> Default modifiers</li>
+     *     <li>First matching BiomeGroup, in the order of the plant's {@code Groups} list -> BiomeGroup modifiers</li>
+     *     <li>Default {@link Biome} list is {@code ALL} -> Default modifiers</li>
+     * </ol>
+     *
+     * @return true if the current {@link Biome} is valid for the plant, false otherwise.
+     */
     public boolean isValid() {
         // TODO: implement caching
-        return (checkBiomeGroups() || checkDefaultBiomes());
+        // 1. Biomes listed explicitly in the Default section take precedence over BiomeGroups
+        if (isListedInDefaultBiomes()) {
+            return true;
+        }
+        // 2. First matching BiomeGroup, in the order of the plant's 'Groups' list
+        if (checkBiomeGroups()) {
+            return true;
+        }
+        // 3. 'ALL' makes every remaining biome valid with the Default modifiers
+        return isDefaultForAllBiomes();
     }
 
     @NotNull
@@ -167,7 +198,7 @@ public class BiomeChecker {
         Optional<List<String>> biomeStringList = plantSection.getOptionalStringList(defaultBiomeListRoute);
         List<String> stringList = biomeStringList.orElseGet(ArrayList::new);
 
-        if (stringList.size() == 1 && stringList.getFirst().equalsIgnoreCase("ALL")) {
+        if (isAllKeyword(stringList)) {
             return List.of("ALL");
         }
 

@@ -100,7 +100,9 @@ public class Modifier {
             deathChance = getCheckedDeathChance(cm.getFertilizer_invalid_biome_death_chance());
             return;
 
-        } else if (biomeGroup == null) {
+        } else if (biomeGroup == null
+                || modifierSection.getOptionalSection(Route.from("BiomeGroup", biomeGroup)).isEmpty()) {
+            // Default modifiers, also used as fallback for BiomeGroups without their own section
             growthModifierRoute = Route.from("Default", growthModifierType);
             deathChanceRoute = Route.from("Default", deathChanceType);
         } else {
