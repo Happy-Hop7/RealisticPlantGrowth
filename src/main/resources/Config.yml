@@ -240,7 +240,7 @@ plant_death_sound_effect:
   # Adjust the pitch (0.5 to 2.0, 1.0 is normal pitch).
   pitch: 0.5
   # The particle effect played when a plant dies. Choose from available particle effects (link provided above).
-  effect: SMOKE
+  effect: SMOKE_SHOOT
   # Adjust effect data if applicable.
   data: 1
 
@@ -273,5 +273,5 @@ bonemeal_log: false
 #| Spooky internal settings.                                                                                          |#
 #| Please do not modify. =)                                                                                           |#
 ########################################################################################################################
-config-version: 9
+config-version: 10
 verbose: false
