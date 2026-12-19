@@ -11,9 +11,12 @@ import dev.dejvokep.boostedyaml.settings.dumper.DumperSettings;
 import dev.dejvokep.boostedyaml.settings.general.GeneralSettings;
 import dev.dejvokep.boostedyaml.settings.loader.LoaderSettings;
 import dev.dejvokep.boostedyaml.settings.updater.UpdaterSettings;
+import de.nightevolution.realisticplantgrowth.utils.biome.BiomeChecker;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.*;
-import org.bukkit.block.Biome;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.yaml.snakeyaml.error.YAMLException;
 
 import java.io.File;
@@ -116,6 +119,7 @@ public class ConfigManager {
 
     // Sound and Effects Sections
     private static Section plant_death_sound_effect;
+    private static Sound plant_death_sound;
 
 
     /**
@@ -730,44 +734,19 @@ public class ConfigManager {
     }
 
     /**
-     * Gets a Set of Biomes from the BiomeGroups file based on the provided route.
+     * Gets the biomes of a biome group from the BiomeGroups file as namespaced biome keys.
      *
      * @param biomeGroup The name of the desired biome group section.
-     * @return a HashSet containing Biomes from the specified route. (empty if route not valid)
+     * @return a List containing the namespaced keys of the biomes in the group. (empty if route not valid)
      */
     @NotNull
     public List<String> getBiomeSetOfBiomeGroup(@NotNull String biomeGroup) {
         Optional<List<String>> biomeList = biomeGroupsFile.getOptionalStringList(biomeGroup);
 
-        if (instance.isPaperFork()) {
-            if (biomeList.isPresent() && !biomeList.get().isEmpty()) {
-                List<String> returnList = new ArrayList<>();
-                for (String biomeString : biomeList.get()) {
-                    if (biomeString.contains(":")) {
-                        returnList.add(biomeString);
-                    } else {
-                        try {
-                            Biome biome = Biome.valueOf(biomeString);
-                            returnList.add((biome.getKey().asString()));
-                            logger.verbose("Checked BiomeString: " + biome);
-                            logger.verbose("Added to return list: " + biome.getKey().asString());
-                        } catch (IllegalArgumentException e) {
-                            logger.warn("Biome '" + biomeString + "' is not a valid Bukkit Biome name!");
-                            logger.warn("Please check your BiomeGroups.yml!");
-                            logger.warn("Include the Namespace of custom Biomes!");
-                        }
-                    }
-                }
+        if (biomeList.isEmpty() || biomeList.get().isEmpty())
+            return new ArrayList<>();
 
-                return returnList;
-            } else
-                return new ArrayList<>();
-        } else {
-            if (biomeList.isPresent() && !biomeList.get().isEmpty()) {
-                return getCheckedBiomeSet(biomeList.get());
-            } else
-                return new ArrayList<>();
-        }
+        return getCheckedBiomeSet(biomeList.get());
     }
 
 
@@ -795,23 +774,32 @@ public class ConfigManager {
     }
 
     /**
-     * Gets a HashSet of Bukkit {@link Biome} objects from a list of biome names.
-     * This method converts a list of biome names into a HashSet of corresponding Bukkit {@link Biome} objects.
+     * Converts a list of biome names from the configuration into namespaced biome keys.
+     * Namespaced keys (e.g. {@code terralith:moonlight_valley}) are kept as they are,
+     * Bukkit biome names (e.g. {@code PLAINS}) are converted into the key of the vanilla biome (e.g. {@code minecraft:plains}).
      * If a biome name is not recognized, a warning message is logged, and the invalid biome is skipped.
      *
      * @param stringBiomeList The list of biome names to be converted.
-     * @return A HashSet containing Bukkit {@link Biome} objects derived from the input biome names.
+     * @return A List containing the namespaced keys of all valid biomes.
      */
-    public List<String> getCheckedBiomeSet(List<String> stringBiomeList) {
+    @NotNull
+    public List<String> getCheckedBiomeSet(@NotNull List<String> stringBiomeList) {
         List<String> biomeSet = new ArrayList<>(stringBiomeList.size());
         for (String biomeName : stringBiomeList) {
-            try {
-                Biome biome = Biome.valueOf(biomeName);
-                biomeSet.add(biome.toString());
-                logger.verbose("Checked BiomeString: " + biome);
-            } catch (IllegalArgumentException e) {
+            // Namespaced keys of custom biomes are not checked, since datapack biomes may not be loaded yet.
+            if (biomeName.contains(":")) {
+                biomeSet.add(biomeName);
+                continue;
+            }
+
+            NamespacedKey biomeKey = BiomeChecker.getVanillaBiomeKey(biomeName);
+            if (biomeKey != null) {
+                biomeSet.add(biomeKey.asString());
+                logger.verbose("Checked BiomeString: " + biomeName + " -> " + biomeKey.asString());
+            } else {
                 logger.warn("Biome '" + biomeName + "' is not a valid Bukkit Biome name!");
                 logger.warn("Please check your BiomeGroups.yml!");
+                logger.warn("Include the Namespace of custom Biomes!");
             }
         }
         return biomeSet;
@@ -834,10 +822,9 @@ public class ConfigManager {
         String sound = plant_death_sound_effect.getString("sound");
         String effect = plant_death_sound_effect.getString("effect");
 
-        try {
-            Sound.valueOf(sound);
+        if (parseSound(sound) != null) {
             soundValid = true;
-        } catch (IllegalArgumentException e) {
+        } else {
             logger.warn(sound + " is not a valid Bukkit sound!");
         }
 
@@ -853,6 +840,47 @@ public class ConfigManager {
             plant_death_sound_effect = plant_death_sound_effect.getDefaults();
         }
 
+        plant_death_sound = parseSound(plant_death_sound_effect.getString("sound"));
+        if (plant_death_sound == null) {
+            logger.error("Default plant death sound is invalid! No sound will be played when a plant dies.");
+        }
+    }
+
+    /**
+     * Converts a sound from the configuration into a Bukkit {@link Sound}.
+     * <p>
+     * Accepts a namespaced sound key (e.g. {@code minecraft:block.crop.break}) or a Bukkit sound name
+     * (e.g. {@code BLOCK_CROP_BREAK}).
+     *
+     * @param soundName The sound to convert.
+     * @return The matching {@link Sound}, or {@code null} if no such sound exists.
+     */
+    @Nullable
+    private Sound parseSound(@Nullable String soundName) {
+        if (soundName == null) {
+            return null;
+        }
+
+        // Namespaced sound key, e.g. "minecraft:block.crop.break"
+        NamespacedKey key = NamespacedKey.fromString(soundName.toLowerCase(Locale.ROOT));
+        if (key != null) {
+            Sound sound = RegistryAccess.registryAccess().getRegistry(RegistryKey.SOUND_EVENT).get(key);
+            if (sound != null) {
+                return sound;
+            }
+        }
+
+        // Bukkit sound name, e.g. "BLOCK_CROP_BREAK".
+        // Sound keys contain dots, which Bukkit names replace with '_', so the name is looked up as a constant.
+        try {
+            return (Sound) Sound.class.getField(soundName).get(null);
+        } catch (NoSuchFieldException e) {
+            // Not a Bukkit sound name, the caller logs a warning
+            return null;
+        } catch (IllegalAccessException e) {
+            logger.error("Couldn't access sound '" + soundName + "': " + e.getMessage());
+            return null;
+        }
     }
 
 
@@ -1007,6 +1035,10 @@ public class ConfigManager {
 
     public Section getPlant_death_sound_effect() {
         return plant_death_sound_effect;
+    }
+
+    public Sound getPlant_death_sound() {
+        return plant_death_sound;
     }
 
     public Map<String, Object> getGrowthModifiers() {

@@ -74,7 +74,7 @@ public final class RealisticPlantGrowth extends JavaPlugin {
     public void onEnable() {
         // Create an instance of this Plugin
         instance = this;
-        this.pluginVersion = this.getDescription().getVersion();
+        this.pluginVersion = this.getPluginMeta().getVersion();
 
         try {
             cm = ConfigManager.get();

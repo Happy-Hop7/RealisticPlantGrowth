@@ -6,6 +6,8 @@ import de.nightevolution.realisticplantgrowth.utils.Logger;
 import de.nightevolution.realisticplantgrowth.utils.mapper.MaterialMapper;
 import dev.dejvokep.boostedyaml.block.implementation.Section;
 import dev.dejvokep.boostedyaml.route.Route;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Biome;
@@ -156,14 +158,11 @@ public class BiomeChecker {
 
                 // Check if Bukkit Biome name match
                 for (String biomeString : biomeStringList) {
-                    // provided a namespaced key in the default biome list
-                    try {
-                        Biome vanillaBiome = Biome.valueOf(biomeString);
-                        if (vanillaBiome.getKey().asString().equalsIgnoreCase(currentBiomeNameSpace)) {
-                            return true;
-                        }
-                    } catch (IllegalArgumentException ignored) {
+                    NamespacedKey vanillaBiomeKey = getVanillaBiomeKey(biomeString);
+                    if (vanillaBiomeKey == null) {
                         logger.verbose("Not a vanilla Biome: " + biomeString);
+                    } else if (vanillaBiomeKey.asString().equalsIgnoreCase(currentBiomeNameSpace)) {
+                        return true;
                     }
                 }
 
@@ -177,6 +176,24 @@ public class BiomeChecker {
 
         }
         return false;
+    }
+
+    /**
+     * Converts a Bukkit biome name from the configuration (e.g. {@code PLAINS}) into the {@link NamespacedKey}
+     * of the corresponding vanilla {@link Biome} (e.g. {@code minecraft:plains}).
+     *
+     * @param biomeName The Bukkit biome name to convert.
+     * @return The {@link NamespacedKey} of the {@link Biome}, or {@code null} if no such {@link Biome} is registered.
+     */
+    @Nullable
+    public static NamespacedKey getVanillaBiomeKey(@NotNull String biomeName) {
+        NamespacedKey key = NamespacedKey.fromString(biomeName.toLowerCase(Locale.ROOT));
+        if (key == null) {
+            return null;
+        }
+
+        Biome biome = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(key);
+        return biome != null ? key : null;
     }
 
     public static void clearCache() {
