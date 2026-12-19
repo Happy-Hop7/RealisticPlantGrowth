@@ -26,8 +26,7 @@ public class BiomeChecker {
     private final Logger logger;
 
     private final Material plantMaterial;
-    private Biome currentBiome;
-    private String currentBiomeNameSpace;
+    private final String currentBiomeNameSpace;
 
     private static final Route biomeGroupsListRoute = Route.from("BiomeGroup", "Groups");
     private static final Route defaultBiomeListRoute = Route.from("Default", "Biome");
@@ -64,31 +63,6 @@ public class BiomeChecker {
 
 
     /**
-     * Constructs a {@link BiomeChecker} for a specific plant {@link Material} and {@link Biome}.
-     *
-     * @param plantMaterial The {@link Material} of the plant.
-     * @param currentBiome  The current {@link Biome} where the plant is located.
-     */
-    @Deprecated
-    public BiomeChecker(@NotNull Material plantMaterial, @NotNull Biome currentBiome) {
-        instance = RealisticPlantGrowth.getInstance();
-        this.cm = instance.getConfigManager();
-        MaterialMapper materialMapper = instance.getVersionMapper().getMaterialMapper();
-
-        this.plantMaterial = plantMaterial;
-        this.currentBiome = currentBiome;
-
-        this.currentPlantRoute = materialMapper.getConfigKeyByMaterial(plantMaterial);
-
-        logger = new Logger(this.getClass().getSimpleName(), RealisticPlantGrowth.isVerbose(), RealisticPlantGrowth.isDebug());
-        logger.verbose("Creating new Biome Checker.");
-        if (RealisticPlantGrowth.isVerbose())
-            logger.logToFile("BiomeKey: " + currentBiome.getKey(), "verbose");
-        initPlantSection();
-    }
-
-
-    /**
      * Initializes the plant {@link Section} from the {@link ConfigManager}.
      * Throws an exception if the section cannot be obtained.
      */
@@ -112,24 +86,12 @@ public class BiomeChecker {
         List<String> biomeGroupStringList = getBiomeGroupStringList();
         if (!biomeGroupStringList.isEmpty()) {
             for (String biomeGroup : biomeGroupStringList) {
-                if (instance.isPaperFork()) {
-                    // TODO: ConfigManager getBiomeSetOfBiomeGroup need to return Strings
-                    for (String biomeString : cm.getBiomeSetOfBiomeGroup(biomeGroup)) {
-                        logger.verbose("returned String: " + biomeString);
-                        logger.verbose("String to check: " + currentBiomeNameSpace);
-                        if (biomeString.equalsIgnoreCase(currentBiomeNameSpace)){
-                            matchingBiomeGroup = biomeGroup;
-                            return true;
-                        }
-                    }
-                } else {
-                    for (String biomeString : cm.getBiomeSetOfBiomeGroup(biomeGroup)) {
-                        logger.verbose("returned String: " + biomeString);
-                        logger.verbose("String to check: " + currentBiome);
-                        if (biomeString.equalsIgnoreCase(currentBiome.toString())){
-                            matchingBiomeGroup = biomeGroup;
-                            return true;
-                        }
+                for (String biomeString : cm.getBiomeSetOfBiomeGroup(biomeGroup)) {
+                    logger.verbose("returned String: " + biomeString);
+                    logger.verbose("String to check: " + currentBiomeNameSpace);
+                    if (biomeString.equalsIgnoreCase(currentBiomeNameSpace)) {
+                        matchingBiomeGroup = biomeGroup;
+                        return true;
                     }
                 }
             }
@@ -149,31 +111,20 @@ public class BiomeChecker {
             if (biomeStringList.size() == 1 && biomeStringList.getFirst().equalsIgnoreCase("ALL"))
                 return true;
 
-            if (instance.isPaperFork()) {
-
-                // Handles given namespaced biome key in the default Biome section
-                if (biomeStringList.contains(currentBiomeNameSpace)){
-                    return true;
-                }
-
-                // Check if Bukkit Biome name match
-                for (String biomeString : biomeStringList) {
-                    NamespacedKey vanillaBiomeKey = getVanillaBiomeKey(biomeString);
-                    if (vanillaBiomeKey == null) {
-                        logger.verbose("Not a vanilla Biome: " + biomeString);
-                    } else if (vanillaBiomeKey.asString().equalsIgnoreCase(currentBiomeNameSpace)) {
-                        return true;
-                    }
-                }
-
-                // return false, if nothing matched currentBiomeNameSpace
-                return false;
-
-            } else {
-                logger.verbose("currentBiomeNameSpaceString: " + currentBiome.getKey().asString());
-                return (cm.getCheckedBiomeSet(biomeStringList).contains(currentBiome.getKey().asString()));
+            // Handles given namespaced biome key in the default Biome section
+            if (biomeStringList.contains(currentBiomeNameSpace)) {
+                return true;
             }
 
+            // Check if Bukkit Biome name match
+            for (String biomeString : biomeStringList) {
+                NamespacedKey vanillaBiomeKey = getVanillaBiomeKey(biomeString);
+                if (vanillaBiomeKey == null) {
+                    logger.verbose("Not a vanilla Biome: " + biomeString);
+                } else if (vanillaBiomeKey.asString().equalsIgnoreCase(currentBiomeNameSpace)) {
+                    return true;
+                }
+            }
         }
         return false;
     }

@@ -328,15 +328,6 @@ public final class RealisticPlantGrowth extends JavaPlugin {
     }
 
     /**
-     * @return always {@code true}, since only Paper and its forks are supported.
-     * @deprecated Spigot is no longer supported. Will be removed together with the remaining Spigot code paths.
-     */
-    @Deprecated(forRemoval = true)
-    public boolean isPaperFork() {
-        return true;
-    }
-
-    /**
      * Retrieves the configuration manager associated with the {@link RealisticPlantGrowth} plugin.
      *
      * @return The {@link ConfigManager} instance managing plugin configurations.

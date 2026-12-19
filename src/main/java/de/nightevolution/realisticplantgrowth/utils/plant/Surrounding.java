@@ -10,7 +10,6 @@ import de.nightevolution.realisticplantgrowth.utils.mapper.MaterialMapper;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
@@ -45,7 +44,10 @@ public class Surrounding {
 
     private final Location plantLocation;
 
-    private final Biome biome;
+    /**
+     * The {@link NamespacedKey} of the biome the central block is located in.
+     */
+    private final NamespacedKey biomeKey;
 
     /**
      * The closest composter block to the central block.
@@ -67,8 +69,6 @@ public class Surrounding {
      */
     private final boolean validBiome;
 
-    private NamespacedKey biomeKey;
-
 
     /**
      * Constructs a Surrounding object representing the environmental conditions around a central block.
@@ -82,7 +82,7 @@ public class Surrounding {
     public Surrounding(Block centerBlock, BlockState blockState, List<Block> uvBlocks, List<Block> fertilizerBlocks) {
         this.centerBlock = centerBlock;
         this.plantType = blockState.getType();
-        this.biome = centerBlock.getBiome();
+        this.biomeKey = centerBlock.getBiome().getKey();
         this.plantLocation = centerBlock.getLocation();
 
         uvSources = uvBlocks;
@@ -90,16 +90,10 @@ public class Surrounding {
 
         logger = new Logger(this.getClass().getSimpleName(), RealisticPlantGrowth.isVerbose(), RealisticPlantGrowth.isDebug());
 
-        if (instance.isPaperFork()) {
-            biomeKey = biome.getKey();
-            biomeChecker = new BiomeChecker(plantType, biomeKey);
-            logger.verbose("BiomeKey: " + biomeKey);
-        } else {
-            biomeChecker = new BiomeChecker(plantType, biome);
-            logger.verbose("Biome: " + biome);
-        }
-            validBiome = biomeChecker.isValid();
+        biomeChecker = new BiomeChecker(plantType, biomeKey);
+        logger.verbose("BiomeKey: " + biomeKey);
 
+        validBiome = biomeChecker.isValid();
         modifier = getModifier();
 
     }
@@ -208,13 +202,10 @@ public class Surrounding {
     /**
      * Retrieves the biome of the center block.
      *
-     * @return The biome of the center block.
+     * @return The {@link NamespacedKey} of the biome as a String (e.g. {@code minecraft:plains}).
      */
     public String getBiome() {
-        if (instance.isPaperFork())
-            return biomeKey.toString();
-        else
-            return biome.toString();
+        return biomeKey.toString();
     }
 
     /**
