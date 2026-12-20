@@ -17,7 +17,7 @@
 
 # 👋 Welcome to the Realistic Plant Growth Plugin
 
-Realistic Plant Growth is a powerful Spigot/Paper plugin that brings a new level of realism to
+Realistic Plant Growth is a powerful Paper plugin that brings a new level of realism to
 the Minecraft flora, allowing you to fine-tune growth parameters on a per-biome basis.
 
 <br>
@@ -88,10 +88,13 @@ For a full and detailed feature description, visit the [wiki](https://realistic-
 ## Requirements
 
 **Minecraft version:** <br>
--> **1.20.1** _or above_.
+-> **26.4**
+
+**Server software:** <br>
+-> **Paper** or a Paper fork (e.g. Purpur)
 
 **Java version:** <br>
--> _At least_ **Java 21**.
+-> _At least_ **Java 25**.
 
 <br>
 
