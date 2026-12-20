@@ -3,11 +3,11 @@
 # For additional configuration details and examples, visit the Realistic Plant Growth documentation at:
 # https://realistic-plant-growth.nightevolution.de/
 #
-# A complete list of biomes can be found in the Spigot API documentation:
-# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/block/Biome.html
+# A complete list of biomes can be found in the Paper API documentation:
+# https://jd.papermc.io/paper/org/bukkit/block/Biome.html
 #
 # Information on plants and crops can be referenced in the "Material" list at:
-# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+# https://jd.papermc.io/paper/org/bukkit/Material.html
 #
 # If you appreciate this plugin, please consider showing your support with a donation.
 # Your contributions help maintain and develop the plugin further. Thank you! ❤️
