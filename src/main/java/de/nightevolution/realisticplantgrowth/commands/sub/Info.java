@@ -21,7 +21,6 @@ public class Info extends SubCommand implements PlaceholderInterface {
     private Material plantMaterial;
     private Material seedMaterial;
     private Material notGrowthModifiedSeed;
-    private NamespacedKey biomeKey;
 
     /**
      * Constructor for the 'info' subcommand.
@@ -70,17 +69,9 @@ public class Info extends SubCommand implements PlaceholderInterface {
             return false;
         }
 
-        Location playerLocation = player.getLocation();
-        BiomeChecker bc;
-
-        // New custom biome handling
-        if (instance.isPaperFork()) {
-            biomeKey = Bukkit.getUnsafe().getBiomeKey(player.getWorld(), playerLocation.getBlockX(), playerLocation.getBlockY(), playerLocation.getBlockZ());
-             bc = new BiomeChecker(plantMaterial, biomeKey);
-        } else {
-            // Check the biomes where the plant can grow
-            bc = new BiomeChecker(plantMaterial, playerLocation.getBlock().getBiome());
-        }
+        // Check the biomes where the plant can grow
+        NamespacedKey biomeKey = player.getLocation().getBlock().getBiome().getKey();
+        BiomeChecker bc = new BiomeChecker(plantMaterial, biomeKey);
 
         String defaultBiomesList = formatBiomeList(bc.getDefaultBiomes());
 

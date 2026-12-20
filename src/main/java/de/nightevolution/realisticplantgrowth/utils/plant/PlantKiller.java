@@ -133,7 +133,7 @@ public class PlantKiller {
 
             case TALL_GRASS:
 
-                if (supportingBlockType == Material.FARMLAND || Tag.DIRT.getValues().contains(supportingBlockType)) {
+                if (Tag.SUPPORTS_VEGETATION.isTagged(supportingBlockType)) {
                     replacePlantWith(plantToKill, Material.TALL_GRASS);
                     randomDestroyFarmland(plantToKill, 0.85);
                 } else {
@@ -143,7 +143,7 @@ public class PlantKiller {
                 break;
 
             case DEAD_BUSH:
-                if (supportingBlockType == Material.FARMLAND || Tag.DEAD_BUSH_MAY_PLACE_ON.getValues().contains(supportingBlockType)) {
+                if (Tag.SUPPORTS_DRY_VEGETATION.isTagged(supportingBlockType)) {
                     replacePlantWith(plantToKill, Material.DEAD_BUSH);
                     destroyFarmland(plantToKill);
                 } else {
@@ -152,8 +152,8 @@ public class PlantKiller {
                 }
                 break;
 
-            default: // GRASS || SHORT_GRASS
-                if (supportingBlockType == Material.FARMLAND || Tag.DIRT.getValues().contains(supportingBlockType)) {
+            default: // SHORT_GRASS
+                if (Tag.SUPPORTS_VEGETATION.isTagged(supportingBlockType)) {
                     replacePlantWith(plantToKill, vm.getGrassMaterial());
                     randomDestroyFarmland(plantToKill, 0.75);
                 } else {
@@ -260,14 +260,16 @@ public class PlantKiller {
             if (world == null) return;
 
             // Extract sound effect parameters from the configuration file
-            Sound sound = Sound.valueOf(soundEffectSection.getString("sound"));
+            Sound sound = cm.getPlant_death_sound();
             Effect effect = Effect.valueOf(soundEffectSection.getString("effect"));
             Float volume = soundEffectSection.getFloat("volume");
             Float pitch = soundEffectSection.getFloat("pitch");
             int data = soundEffectSection.getInt("data");
 
             // Play the sound effect at the specified location with the given parameters
-            world.playSound(loc, sound, volume, pitch);
+            if (sound != null) {
+                world.playSound(loc, sound, volume, pitch);
+            }
 
             // Play the visual effect at the specified location with the given parameters
             world.playEffect(loc, effect, data);

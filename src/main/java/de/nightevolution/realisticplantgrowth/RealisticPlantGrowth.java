@@ -11,6 +11,7 @@ import de.nightevolution.realisticplantgrowth.utils.exception.ConfigurationExcep
 import de.nightevolution.realisticplantgrowth.utils.mapper.VersionMapper;
 import de.nightevolution.realisticplantgrowth.utils.mapper.versions.*;
 import de.nightevolution.realisticplantgrowth.utils.rest.ModrinthVersion;
+import io.papermc.paper.ServerBuildInfo;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -62,14 +63,18 @@ public final class RealisticPlantGrowth extends JavaPlugin {
      */
     private static final String logFile = "debug";
 
+    /**
+     * The oldest Minecraft version supported by this release of {@link RealisticPlantGrowth}.
+     */
+    private static final String MIN_SUPPORTED_VERSION = "26.4";
+
     private String pluginVersion;
-    private boolean isPaperFork;
 
     @Override
     public void onEnable() {
         // Create an instance of this Plugin
         instance = this;
-        this.pluginVersion = this.getDescription().getVersion();
+        this.pluginVersion = this.getPluginMeta().getVersion();
 
         try {
             cm = ConfigManager.get();
@@ -80,14 +85,12 @@ public final class RealisticPlantGrowth extends JavaPlugin {
 
         logger = new Logger(this.getClass().getSimpleName(), cm.isVerbose(), cm.isDebug_log());
 
-
-        checkServerFork();
-
         if (checkServerVersion()) {
             logger.log("Version check passed.");
         } else {
             logger.error("Server version not supported!");
             disablePlugin();
+            return;
         }
 
         updateVariables();
@@ -97,74 +100,65 @@ public final class RealisticPlantGrowth extends JavaPlugin {
 
 
     /**
-     * Checks the server implementation to determine if it is running on a Paper or Spigot server.
+     * Checks whether the server runs a supported Minecraft version and initializes the {@link VersionMapper}.
      * <p>
-     * This method attempts to load a Paper-specific class. If the class is found, it indicates that
-     * the server is a Paper fork, and the corresponding flag is set. If the class cannot be found,
-     * it assumes the server is running on Spigot or another non-Paper implementation.
-     * </p>
-     */
-    private void checkServerFork() {
-        try {
-            logger.log("Checking server version...");
-            // Attempt to load a Paper-specific class to verify if running on a Paper fork
-            Class.forName("io.papermc.paper.util.Tick");
-            isPaperFork = true;
-            logger.log("... using Paper implementation.");
-        } catch (ClassNotFoundException ignored) {
-            isPaperFork = false;
-            logger.log("... using Spigot implementation.");
-        }
-    }
-
-    /**
-     * Checks the server version and initializes the appropriate {@link VersionMapper}.
-     * <p>
-     * This method determines the server version by extracting it from the Bukkit server class package name.
-     * It then sets the corresponding version mapper based on the extracted version.
+     * {@link RealisticPlantGrowth} only supports the most recent Minecraft version on Paper and its forks
+     * (e.g. Folia, Purpur).
      *
-     * @return {@code true} if the version check and initialization are successful, {@code false} otherwise.
+     * @return {@code true} if the server version is supported, {@code false} otherwise.
      */
     private boolean checkServerVersion() {
-        int minorVersion;
-        int microVersion;
+        ServerBuildInfo buildInfo;
 
         try {
-            // Extract version numbers from Bukkit version string
-            String[] versionParts = Bukkit.getBukkitVersion().split("-")[0].split("\\.");
-            minorVersion = Integer.parseInt(versionParts[1]);
-            microVersion = versionParts.length >= 3 ? Integer.parseInt(versionParts[2]) : 0;
-
-            logger.log("Your server is running version 1." + minorVersion + "." + microVersion);
-        } catch (ArrayIndexOutOfBoundsException | NumberFormatException e) {
-            logger.error("Error extracting server version: Unable to parse Bukkit version format.");
+            buildInfo = ServerBuildInfo.buildInfo();
+        } catch (NoClassDefFoundError e) {
+            logger.error("Unsupported server software: This plugin requires Paper or a Paper fork (e.g. Folia, Purpur).");
             return false;
         }
+
+        String serverVersion = buildInfo.minecraftVersionId(); // e.g. "26.4"
+        logger.log("Your server is running " + buildInfo.brandName() + " " + serverVersion);
 
         // Warn if using a snapshot version of the plugin
         if (pluginVersion.contains("SNAPSHOT")) {
             logger.warn("You are using a snapshot version of RealisticPlantGrowth!");
         }
 
-        // Version below Minecraft 1.20.1 are not supported (due to createBlockState API change).
-        if (minorVersion < 20 || (minorVersion == 20 && microVersion == 0)) {
-            logger.error("Unsupported server version: This plugin requires Minecraft 1.20.1 or higher.");
+        try {
+            if (compareVersions(serverVersion, MIN_SUPPORTED_VERSION) < 0) {
+                logger.error("Unsupported server version: This plugin requires Minecraft " + MIN_SUPPORTED_VERSION + " or higher.");
+                return false;
+            }
+        } catch (NumberFormatException e) {
+            logger.error("Error parsing server version '" + serverVersion + "'.");
             return false;
         }
 
-        // Initialize VersionMapper based on server version
-        if (minorVersion == 20 && microVersion <= 3) {
-            versionMapper = new Version_1_20();
-            logger.log("Implementation initialized for Minecraft 1.20.1 - 1.20.3.");
-        } else if (minorVersion < 21 || (minorVersion == 21 && microVersion <= 3)) {
-            versionMapper = new Version_1_20_4();
-            logger.log("Implementation initialized for Minecraft 1.20.4 - 1.21.3.");
-        } else {
-            versionMapper = new Version_1_21_4();
-            logger.log("Implementation initialized for Minecraft 1.21.4 and above.");
-        }
-
+        // TODO: Replace with a single, version-independent VersionMapper.
+        versionMapper = new Version_1_21_4();
         return true;
+    }
+
+    /**
+     * Compares two Minecraft version strings component by component (e.g. {@code "26.4"} and {@code "26.4.1"}).
+     * Missing components are treated as {@code 0}. A suffix such as {@code "-pre1"} is ignored.
+     *
+     * @return a negative number if {@code a < b}, {@code 0} if equal, a positive number if {@code a > b}.
+     * @throws NumberFormatException if a version component is not a number.
+     */
+    private static int compareVersions(@NotNull String a, @NotNull String b) {
+        String[] partsA = a.split("-")[0].split("\\.");
+        String[] partsB = b.split("-")[0].split("\\.");
+
+        for (int i = 0; i < Math.max(partsA.length, partsB.length); i++) {
+            int numA = i < partsA.length ? Integer.parseInt(partsA[i]) : 0;
+            int numB = i < partsB.length ? Integer.parseInt(partsB[i]) : 0;
+            if (numA != numB) {
+                return Integer.compare(numA, numB);
+            }
+        }
+        return 0;
     }
 
     /**
@@ -331,16 +325,6 @@ public final class RealisticPlantGrowth extends JavaPlugin {
     @NotNull
     public static RealisticPlantGrowth getInstance() {
         return instance;
-    }
-
-    /**
-     * Checks if the server is running a Paper or Paper fork implementation.
-     *
-     * @return {@code true} if the server is identified as a Paper or Paper fork, <p>
-     *         {@code false} if it is a Spigot or other non-Paper implementation.
-     */
-    public boolean isPaperFork(){
-        return isPaperFork;
     }
 
     /**

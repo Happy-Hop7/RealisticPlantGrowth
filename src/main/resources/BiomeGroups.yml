@@ -3,8 +3,8 @@
 # For additional configuration details and examples, visit the Realistic Plant Growth documentation at:
 # https://realistic-plant-growth.nightevolution.de/
 #
-# A complete list of biomes can be found in the Spigot API documentation:
-# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/block/Biome.html
+# A complete list of biomes can be found in the Paper API documentation:
+# https://jd.papermc.io/paper/org/bukkit/block/Biome.html
 #
 # If you appreciate this plugin, please consider showing your support with a donation.
 # Your contributions help maintain and develop the plugin further. Thank you! ❤️
@@ -84,12 +84,14 @@ Temperate:
   # Temperate-type biomes
   - BIRCH_FOREST
   - CHERRY_GROVE
+  - DAPPLED_FOREST
   - DARK_FOREST
   - FLOWER_FOREST
   - FOREST
   - MEADOW
   - MUSHROOM_FIELDS
   - OLD_GROWTH_BIRCH_FOREST
+  - PALE_GARDEN
   - PLAINS
   - SUNFLOWER_PLAINS
 
@@ -115,11 +117,14 @@ RiverAndCoasts:
 Caves:
   - DEEP_DARK
   - DRIPSTONE_CAVES
+  - ICE_CAVES
   - LUSH_CAVES
+  - SULFUR_CAVES
 
 
 # Biomes with bad plant growing on the surface
 Windy:
+  #- STONY_PEAKS
   - WINDSWEPT_FOREST
   - WINDSWEPT_GRAVELLY_HILLS
   - WINDSWEPT_HILLS

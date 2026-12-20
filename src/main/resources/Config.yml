@@ -3,11 +3,11 @@
 # For additional configuration details and examples, visit the Realistic Plant Growth documentation at:
 # https://realistic-plant-growth.nightevolution.de/
 #
-# A complete list of biomes can be found in the Spigot API documentation:
-# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/block/Biome.html
+# A complete list of biomes can be found in the Paper API documentation:
+# https://jd.papermc.io/paper/org/bukkit/block/Biome.html
 #
 # Information on plants and crops can be referenced in the "Material" list at:
-# https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+# https://jd.papermc.io/paper/org/bukkit/Material.html
 #
 # If you appreciate this plugin, please consider showing your support with a donation.
 # Your contributions help maintain and develop the plugin further. Thank you! ❤️
@@ -199,7 +199,7 @@ uv_radius: 5
 
 # List of plants that grow without requiring natural sky light, allowing growth
 # in artificial light sources like torches and lanterns (not the same as UV-Light).
-# Use official MATERIAL_NAMES to add items to this list (https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html)
+# Use official MATERIAL_NAMES to add items to this list (https://jd.papermc.io/paper/org/bukkit/Material.html)
 grow_in_dark:
   # Overworld plants
   - RED_MUSHROOM
@@ -225,8 +225,8 @@ grow_in_dark:
 #| Configure played sounds or particle effects used by this plugin.                                                   |#
 #|                                                                                                                    |#
 #| Available sounds and effects:                                                                                      |#
-#| Sound:            https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Sound.html                                   |#
-#| Particle Effect:  https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Effect.html                                  |#
+#| Sound:            https://jd.papermc.io/paper/org/bukkit/Sound.html                                                |#
+#| Particle Effect:  https://jd.papermc.io/paper/org/bukkit/Effect.html                                               |#
 #|                                                                                                                    |#
 ########################################################################################################################
 
@@ -240,7 +240,7 @@ plant_death_sound_effect:
   # Adjust the pitch (0.5 to 2.0, 1.0 is normal pitch).
   pitch: 0.5
   # The particle effect played when a plant dies. Choose from available particle effects (link provided above).
-  effect: SMOKE
+  effect: SMOKE_SHOOT
   # Adjust effect data if applicable.
   data: 1
 
@@ -273,5 +273,5 @@ bonemeal_log: false
 #| Spooky internal settings.                                                                                          |#
 #| Please do not modify. =)                                                                                           |#
 ########################################################################################################################
-config-version: 9
+config-version: 10
 verbose: false

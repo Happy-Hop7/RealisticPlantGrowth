@@ -6,7 +6,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -67,7 +66,7 @@ public class Logger {
     /**
      * Formats and logs a given message provided as String to the console.
      * Messages containing {@link MiniMessage} tags get serialized using the {@link LegacyComponentSerializer}.
-     * '&' color cotes get resolved by using the {@link ChatColor} functions of {@link Bukkit}.
+     * '&' color codes get resolved by the {@link LegacyComponentSerializer} as well.
      *
      * @param msg Message to send to the console.
      */
@@ -78,8 +77,8 @@ public class Logger {
         // String msgInANSI = ANSIComponentSerializer.ansi().serialize(c); // Not supported in older mc versions.
 
 
-        // Translate & in § Legacy ColorCodes for Console
-        Bukkit.getConsoleSender().sendMessage(ChatColor.translateAlternateColorCodes('&', msgInANSI));
+        // Resolve '&' color codes and send the message as a component to the console
+        Bukkit.getConsoleSender().sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(msgInANSI));
     }
 
     /**

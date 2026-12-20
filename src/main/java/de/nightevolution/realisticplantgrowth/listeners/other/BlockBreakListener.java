@@ -131,20 +131,7 @@ public class BlockBreakListener implements Listener {
             return;
         }
 
-        // TODO: Use VersionMapper for this distinction
-        // Fetch the appropriate enchantment (UNBREAKING or DURABILITY for backward compatibility)
-        // API Change from version 1.20.3 to 1.20.4.
-        Enchantment unbreaking = Enchantment.getByName("UNBREAKING");
-        if (unbreaking == null) {
-            unbreaking = Enchantment.getByName("DURABILITY");
-            logger.logToFile("Using legacy enchantment 'DURABILITY' due to API version < 1.20.4", logFile);
-        }
-
-        // Exit if enchantment retrieval fails
-        if (unbreaking == null) {
-            logger.error("Enchantment retrieval failed: Neither UNBREAKING nor DURABILITY enchantments found.");
-            return;
-        }
+        Enchantment unbreaking = Enchantment.UNBREAKING;
 
         // Logging the enchantment key, presence, and level on the hoe for debugging
         boolean hasUnbreaking = usedHoe.getEnchantments().containsKey(unbreaking);
